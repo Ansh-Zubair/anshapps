@@ -1,0 +1,34 @@
+{
+  "suite": "AnshApps",
+  "gradleTask": "buildAnshApps",
+  "apps": [
+    {
+      "name": "AnshEats",
+      "module": ":customer",
+      "applicationId": "com.ansheats",
+      "apkFile": "AnshEats-Customer.apk",
+      "role": "CUSTOMER"
+    },
+    {
+      "name": "AnshEats Partner",
+      "module": ":partner",
+      "applicationId": "com.ansheats.partner",
+      "apkFile": "AnshEats-Partner.apk",
+      "role": "PARTNER"
+    },
+    {
+      "name": "AnshEats Delivery Partner",
+      "module": ":delivery",
+      "applicationId": "com.ansheats.delivery",
+      "apkFile": "AnshEats-Delivery.apk",
+      "role": "DELIVERY"
+    },
+    {
+      "name": "AnshEats Admin",
+      "module": ":admin",
+      "applicationId": "com.ansheatsadmin",
+      "apkFile": "AnshEats-Admin.apk",
+      "role": "ADMIN"
+    }
+  ]
+}

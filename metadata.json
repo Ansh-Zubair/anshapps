@@ -1,0 +1,6 @@
+{
+  "name": "AnshEats",
+  "description": "Multi-role food delivery ecosystem for AnshEats (Customer), AnshEats Partner (Restaurant), AnshEats Delivery Partner (Driver), and AnshEats Admin.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
