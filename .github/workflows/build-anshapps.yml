@@ -23,16 +23,16 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Android 36.1 SDK & Accept Licenses
         shell: bash
         run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMGR="$(command -v sdkmanager || echo "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager")"
+          echo "Using sdkmanager: $SDKMGR (SDK_ROOT=$SDK_ROOT)"
           set +o pipefail
-          yes | sdkmanager --licenses > /dev/null
+          yes | "$SDKMGR" --sdk_root="$SDK_ROOT" --licenses > /dev/null
           set -o pipefail
-          sdkmanager "platform-tools" "platforms;android-36.1" "platforms;android-36" "build-tools;36.0.0"
+          "$SDKMGR" --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-36.1" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Prepare keystore and config
         shell: bash
@@ -58,9 +58,9 @@ jobs:
         run: |
           if [ -f ./gradlew ] && [ -f ./gradle/wrapper/gradle-wrapper.jar ]; then
             chmod +x ./gradlew
-            ./gradlew buildAnshApps --no-daemon --stacktrace
+            ./gradlew buildAnshApps --no-daemon --no-parallel --max-workers=2 --stacktrace
           else
-            gradle buildAnshApps --no-daemon --stacktrace
+            gradle buildAnshApps --no-daemon --no-parallel --max-workers=2 --stacktrace
           fi
 
       - name: Upload AnshApps APKs Artifact
