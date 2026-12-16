@@ -17,28 +17,50 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
-      - name: Decode debug keystore
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android 36.1 SDK & Accept Licenses
+        shell: bash
+        run: |
+          set +o pipefail
+          yes | sdkmanager --licenses > /dev/null
+          set -o pipefail
+          sdkmanager "platform-tools" "platforms;android-36.1" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Prepare keystore and config
+        shell: bash
         run: |
           if [ ! -f debug.keystore ] && [ -f debug.keystore.base64 ]; then
             base64 -d debug.keystore.base64 > debug.keystore
           fi
+          if [ ! -f .env ] && [ -f .env.example ]; then
+            cp .env.example .env
+          fi
+          if [ ! -f app/google-services.json ]; then
+            echo "::error::app/google-services.json is missing from the pushed repo."
+            exit 1
+          fi
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
 
       - name: Build AnshApps (4 APKs)
+        shell: bash
         run: |
-          if [ -f ./gradlew ]; then
+          if [ -f ./gradlew ] && [ -f ./gradle/wrapper/gradle-wrapper.jar ]; then
             chmod +x ./gradlew
-            ./gradlew buildAnshApps --no-daemon
+            ./gradlew buildAnshApps --no-daemon --stacktrace
           else
-            gradle buildAnshApps --no-daemon
+            gradle buildAnshApps --no-daemon --stacktrace
           fi
 
       - name: Upload AnshApps APKs Artifact
@@ -46,6 +68,7 @@ jobs:
         with:
           name: AnshApps-4-APKs
           path: anshapps/*.apk
+          if-no-files-found: error
 
       - name: Publish AnshApps GitHub Release
         uses: softprops/action-gh-release@v2
